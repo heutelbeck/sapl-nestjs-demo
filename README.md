@@ -9,7 +9,7 @@ Demo application for [`@sapl/nestjs`](https://github.com/heutelbeck/sapl-nestjs)
 ## Prerequisites
 
 - Node.js 22+
-- Docker (for Keycloak and SAPL Node)
+- Docker (for Keycloak and SAPL Node 5.0.0, image `ghcr.io/heutelbeck/sapl-node:5.0.0-SNAPSHOT`)
 
 ## Quick Start
 
@@ -128,6 +128,18 @@ curl -N http://localhost:3000/api/streaming/heartbeat/observed-suspending
 The only endpoints requiring authentication. The policy uses `<jwt.token>` to extract claims from the Bearer token and matches the clinician's `pilotId` against the requested `pilotId`. This demonstrates real ABAC where the PDP inspects identity attributes.
 
 **How JWT flows through the system:** NestJS validates the JWT via Passport/JWKS. The `@PreEnforce` decorator passes the raw token to the PDP via the `secrets` callback. The SAPL policy reads `<jwt.token>.payload.pilotId` to make the authorization decision.
+
+**Sealed secrets:** SAPL Node 5.0.0 accepts the secrets of a subscription only sealed for one of its keys. The demo application seals them itself: `src/app.module.ts` sets `secretsSealingKey` to the public key in `keys/demo-pdp.pub.jwk`, so the bearer token leaves the application as an `ENC[...]` token that only the node can open. `docker-compose.yml` mounts `keys/` into the node and names the private key `keys/demo-pdp.jwk` in its keyring (`IO_SAPL_PDP_EMBEDDED_SECRETS_PRIVATEKEYPATHS_0`). The node does not accept secrets in clear text. Without `secretsSealingKey` the client does not send the token at all: the call to the PDP fails, the export method does not run and the endpoint answers with an error.
+
+**The key pair in `keys/` is a demo key.** Its private part is public in this repository, so it protects nothing. Never use it outside this demo. A real node gets a key pair of its own, keeps the private key secret and hands only the public key to its clients:
+
+```bash
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/keys:/out" ghcr.io/heutelbeck/sapl-node:5.0.0-SNAPSHOT bundle keygen-secrets -o /out/my-pdp
+```
+
+`SAPL_PDP_SECRETS_SEALING_KEY_FILE` names the file of the public key the application seals to (default `keys/demo-pdp.pub.jwk`).
+
+**No TLS is a demo shortcut.** The node of this demo listens without TLS on `localhost` (`SERVER_SSL_ENABLED=false` in `docker-compose.yml`). `@sapl/nestjs` does not build a client for a connection without TLS, so `src/app.module.ts` sets `allowInsecureConnections: true`, and the application logs a warning at the start. A real deployment gives the node a certificate, uses an `https://` base URL or a `tls` block, and leaves the option out.
 
 **Keycloak** starts automatically with `docker compose up -d` on port 8080 (admin/admin). The `demo` realm has pre-configured test users:
 
