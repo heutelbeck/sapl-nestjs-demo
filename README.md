@@ -139,7 +139,7 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/keys:/out" ghcr.io/heutelbec
 
 `SAPL_PDP_SECRETS_SEALING_KEY_FILE` names the file of the public key the application seals to (default `keys/demo-pdp.pub.jwk`).
 
-**No TLS is a demo shortcut.** The node of this demo listens without TLS on `localhost` (`SERVER_SSL_ENABLED=false` in `docker-compose.yml`). `@sapl/nestjs` does not build a client for a connection without TLS, so `src/app.module.ts` sets `allowInsecureConnections: true`, and the application logs a warning at the start. A real deployment gives the node a certificate, uses an `https://` base URL or a `tls` block, and leaves the option out.
+**No TLS is a demo shortcut.** The node of this demo listens without TLS on `localhost` (`SERVER_SSL_ENABLED=false` in `docker-compose.yml`). `@sapl/nestjs` does not build a client for a connection without TLS, so `src/app.module.ts` sets `allowInsecureTransport: true`, and the application logs a warning at the start. A real deployment gives the node a certificate, uses an `https://` base URL or a `tls` block, and leaves the option out.
 
 **Keycloak** starts automatically with `docker compose up -d` on port 8080 (admin/admin). The `demo` realm has pre-configured test users:
 

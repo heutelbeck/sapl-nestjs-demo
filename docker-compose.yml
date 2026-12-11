@@ -18,7 +18,7 @@ services:
     # unauthenticated PDP becomes reachable from any host that can reach the docker host
     # (LAN, container overlay, dev laptop on a coffee-shop wifi). The NestJS client
     # refuses a connection without TLS to any host, loopback included, unless
-    # allowInsecureConnections is set, which src/app.module.ts does as a demo shortcut.
+    # allowInsecureTransport is set, which src/app.module.ts does as a demo shortcut.
     # Production deployments MUST configure auth (api-key, basic, or oauth2) AND TLS,
     # after which the bind can widen.
     ports:

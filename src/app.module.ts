@@ -53,7 +53,7 @@ import { LogStreamEventHandler } from './handlers/log-stream-event.handler';
           // localhost. The client refuses such a connection unless this is
           // set, and warns at the start. A real deployment uses TLS and
           // leaves this out.
-          allowInsecureConnections: true,
+          allowInsecureTransport: true,
         };
       },
       inject: [ConfigService],
